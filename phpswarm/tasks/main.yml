@@ -64,3 +64,9 @@
     src: php-compose.yml
     dest: "{{ phpswarm_compose_path }}/{{ item }}.yml"
   loop: "{{ php_users }}"
+
+- name: Sobe arquivos compose de usuário
+  community.docker.docker_stack:
+    name: "{{ item }}"
+    compose: "/root/php/{{ item }}.yml"
+  loop: "{{ php_users }}"
