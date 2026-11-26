@@ -1,0 +1,20 @@
+services:
+  php:
+    image: php:8.4-apache
+    restart: always
+    volumes:
+      - /home/{{ item }}/www:/var/www/html
+      - ./php.ini:/usr/local/etc/php/php.ini:ro
+    user: "{{ ansible_facts.getent_passwd[item].1 }}:{{ ansible_facts.getent_passwd[item].2 }}"
+    networks:
+      - proxy
+    deploy:
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.zemane.rule=Host(`{{ item }}.{{ ansible_facts['fqdn'] }}`)
+        - traefik.http.routers.zemane.tls=true
+        - traefik.http.services.zemane.loadbalancer.server.port=80
+
+networks:
+  proxy:
+    external: true
