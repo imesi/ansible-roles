@@ -29,7 +29,7 @@
 - name: Cria arquivo de compose do traefik
   ansible.builtin.template:
     src: traefik-compose.yml
-    dest: /root/traefik/traefik.yml
+    dest: /root/traefik/traefik-compose.yml
 
     #- name: Cria certificado para o traefik
     #  community.crypto.x509_certificate:
