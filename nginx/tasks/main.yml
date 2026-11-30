@@ -15,7 +15,7 @@
 
 - name: cria .ssh no skel
   ansible.builtin.file:
-    dest: /etc/www/.ssh
+    dest: /etc/skel/.ssh
     state: directory
     owner: root
     group: root
@@ -23,7 +23,7 @@
 
 - name: cria authorized_keys no skel
   ansible.builtin.file:
-    dest: /etc/www/.ssh/authorized_keys
+    dest: /etc/skel/.ssh/authorized_keys
     state: touch
     owner: root
     group: root
