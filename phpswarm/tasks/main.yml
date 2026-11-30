@@ -45,6 +45,21 @@
     name: "{{ item }}"
   loop: "{{ php_users }}"
 
+- name: acerta permissão dos homes
+  ansible.builtin.file:
+    dest: "/home/{{ item }}"
+    mode: "755"
+  loop: "{{ php_users }}"
+
+- name: cria diretorios www
+  ansible.builtin.file:
+    dest: "/home/{{ item }}/www"
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    state: directory
+    mode: "755"
+  loop: "{{ php_users }}"
+
 - name: Cria diretório onde ficarão os composes de php
   ansible.builtin.file:
     dest: "{{ phpswarm_compose_path }}"
