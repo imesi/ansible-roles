@@ -31,10 +31,6 @@
     src: traefik-compose.yml
     dest: /root/traefik/traefik-compose.yml
 
-    #- name: Cria certificado para o traefik
-    #  community.crypto.x509_certificate:
-    #    path: /root/traefik/traefik.crt
-
 - name: Sobe serviço do traefik
   community.docker.docker_stack:
     name: proxy
