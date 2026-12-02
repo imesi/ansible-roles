@@ -1,0 +1,78 @@
+- name: Instala pacotes
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose
+      - python3-docker
+      - python3-jsondiff
+    update_cache: yes
+    state: present
+
+- name: Inicializa swarm
+  community.docker.docker_swarm:
+    state: present
+  when: phpswarm_state == "present"
+
+- name: Incializa rede onde se espetam os containers
+  community.docker.docker_network:
+    name: proxy
+    driver: overlay
+    attachable: true
+    ipam_config:
+        - subnet: 172.16.1.0/24
+
+- name: Cria diretório onde ficará o compose do traefik
+  ansible.builtin.file:
+    dest: /root/traefik
+    state: directory
+
+- name: Cria arquivo de compose do traefik
+  ansible.builtin.template:
+    src: traefik-compose.yml
+    dest: /root/traefik/traefik-compose.yml
+
+- name: Sobe serviço do traefik
+  community.docker.docker_stack:
+    name: proxy
+    compose: /root/traefik/traefik-compose.yml
+
+- name: Cria contas que vão abrigar os arquivos das páginas
+  ansible.builtin.user:
+    name: "{{ item }}"
+  loop: "{{ php_users + phpswarm_extra_users }}"
+
+- name: acerta permissão dos homes
+  ansible.builtin.file:
+    dest: "/home/{{ item }}"
+    mode: "755"
+  loop: "{{ php_users + phpswarm_extra_users }}"
+
+- name: cria diretorios www
+  ansible.builtin.file:
+    dest: "/home/{{ item }}/www"
+    owner: "{{ item }}"
+    group: "{{ item }}"
+    state: directory
+    mode: "755"
+  loop: "{{ php_users + phpswarm_extra_users }}"
+
+- name: Cria diretório onde ficarão os composes de php
+  ansible.builtin.file:
+    dest: "{{ phpswarm_compose_path }}"
+    state: directory
+
+- name: Puxa o getent passwd para termos UID e GID dos usuários no template
+  ansible.builtin.getent:
+    database: passwd
+
+- name: Povoa o diretório de php com um arquivo compose para cada usuário
+  ansible.builtin.template:
+    src: php-compose.yml
+    dest: "{{ phpswarm_compose_path }}/{{ item }}.yml"
+  loop: "{{ php_users }}"
+
+- name: Sobe arquivos compose de usuário
+  community.docker.docker_stack:
+    name: "{{ item }}"
+    compose: "/root/php/{{ item }}.yml"
+  loop: "{{ php_users }}"

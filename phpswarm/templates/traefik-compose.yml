@@ -1,0 +1,69 @@
+services:
+  traefik:
+    image: traefik:v3.8
+    restart: always
+    command:
+#      - --api.dashboard=true
+      - --providers.swarm.network=proxy
+      - --providers.swarm.exposedbydefault=false
+      - --providers.swarm.endpoint=tcp://socket-proxy:2375
+      - --entryPoints.web.address=:80
+      - --entryPoints.web.http.redirections.entryPoint.to=websecure
+      - --entryPoints.websecure.address=:443
+      - --accesslog=true
+    ports:
+      - target: 80
+        published: 80
+        protocol: tcp
+        mode: host
+      - target: 443
+        published: 443
+        protocol: tcp
+        mode: host
+    volumes:
+      - letsencrypt:/letsencrypt
+    networks:
+      - proxy
+      - socket
+    deploy:
+      mode: global
+# Para ligar o dashboard, descomentar o bloco labels e a linha da api no bloco command
+# Gerar usuário e senha usando htpasswd e duplicar os caracteres $
+#      labels:
+#        - traefik.enable=true
+#        - traefik.http.routers.traefik.entrypoints=websecure
+#        - traefik.http.routers.traefik.tls=true
+#        - traefik.http.routers.traefik.service=api@internal
+#        - traefik.http.routers.traefik.rule=Host(`traefik.{{ ansible_facts['fqdn'] }}`)
+#        - traefik.http.routers.traefik.middlewares=auth_user
+#        - traefik.http.services.traefik.loadbalancer.server.port=443
+#        - traefik.http.middlewares.auth_user.basicauth.users=traefik:$$2y$$05$$MQ0E0dbaWrRYGk4zW75vf.dngUm.iaP.gCiLrtp9ktbh04ig41Ebi
+      placement:
+        constraints: [node.role == manager]
+
+  socket-proxy:
+    image: tecnativa/docker-socket-proxy:lts
+    environment:
+      - CONTAINERS=1
+      - NETWORKS=1
+      - NODES=1
+      - SERVICES=1
+      - SWARM=1
+      - TASKS=1
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    restart: unless-stopped
+    networks:
+      - socket
+    deploy:
+      mode: global
+      placement:
+        constraints: [node.role == manager]
+
+volumes:
+  letsencrypt:
+
+networks:
+  proxy:
+    external: true
+  socket:

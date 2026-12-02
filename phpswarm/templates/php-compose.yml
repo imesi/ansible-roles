@@ -1,0 +1,24 @@
+services:
+  php:
+    image: shinsenter/php:8.4-fpm-apache
+    restart: always
+    volumes:
+      - /home/{{ item }}/www:/var/www/html
+    networks:
+      - proxy
+    environment:
+      - TRUSTED_PROXIES=private
+      - APP_USER={{ item }}
+      - APP_GROUP={{ item }}
+      - APP_UID={{ ansible_facts.getent_passwd[item].1 }}
+      - APP_GID={{ ansible_facts.getent_passwd[item].2 }}
+    deploy:
+      labels:
+        - traefik.enable=true
+        - traefik.http.routers.{{ item }}.rule=Host(`{{ item }}.{{ phpswarm_domain }}`)
+        - traefik.http.routers.{{ item }}.tls=true
+        - traefik.http.services.{{ item }}.loadbalancer.server.port=80
+
+networks:
+  proxy:
+    external: true
