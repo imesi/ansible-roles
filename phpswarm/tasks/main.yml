@@ -65,11 +65,6 @@
     dest: "{{ phpswarm_compose_path }}"
     state: directory
 
-- name: Coloca o php.ini padrão no diretório
-  ansible.builtin.copy:
-    src: php.ini
-    dest: "{{ phpswarm_compose_path }}/php.ini"
-
 - name: Puxa o getent passwd para termos UID e GID dos usuários no template
   ansible.builtin.getent:
     database: passwd
