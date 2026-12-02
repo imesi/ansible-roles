@@ -36,16 +36,16 @@
     name: proxy
     compose: /root/traefik/traefik-compose.yml
 
-- name: Cria contas que vão abrigar os arquivos php
+- name: Cria contas que vão abrigar os arquivos das páginas
   ansible.builtin.user:
     name: "{{ item }}"
-  loop: "{{ php_users }}"
+  loop: "{{ php_users + phpswarm_extra_users }}"
 
 - name: acerta permissão dos homes
   ansible.builtin.file:
     dest: "/home/{{ item }}"
     mode: "755"
-  loop: "{{ php_users }}"
+  loop: "{{ php_users + phpswarm_extra_users }}"
 
 - name: cria diretorios www
   ansible.builtin.file:
@@ -54,7 +54,7 @@
     group: "{{ item }}"
     state: directory
     mode: "755"
-  loop: "{{ php_users }}"
+  loop: "{{ php_users + phpswarm_extra_users }}"
 
 - name: Cria diretório onde ficarão os composes de php
   ansible.builtin.file:
