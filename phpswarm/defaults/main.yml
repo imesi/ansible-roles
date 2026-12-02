@@ -3,3 +3,4 @@ phpswarm_compose_path: /root/php
 phpswarm_domain: ime.usp.br
 phpswarm_state: present
 phpswarm_extra_users: []
+php_users: []
