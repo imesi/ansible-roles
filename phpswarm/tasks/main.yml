@@ -54,7 +54,7 @@
     group: "{{ item }}"
     state: directory
     mode: "755"
-  loop: "{{ php_users + phpswarm_extra_users }}"
+  loop: "{{ php_users }}"
 
 - name: Cria diretório onde ficarão os composes de php
   ansible.builtin.file:
