@@ -5,11 +5,10 @@
       - mariadb-client
       - mariadb-server
 
-- name: mariadb escutando em todos os IPs
+- name: Definir endereço onde o mariadb escuta
   lineinfile:
     dest: /etc/mysql/mariadb.conf.d/50-server.cnf
     regexp: "^bind-address"
-    line: "bind-address            = 0.0.0.0"
+    line: "bind-address            = {{ mariadb_listen_address }}"
     state: present
-  when: mariadb_network == true
   notify: reinicia mariadb
